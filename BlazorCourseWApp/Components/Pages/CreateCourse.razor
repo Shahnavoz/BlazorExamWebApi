@@ -1,0 +1,50 @@
+﻿@page "/course/create"
+@using BlazorCourseWApp.Entities.Dtos
+@using BlazorCourseWApp.Services
+@rendermode InteractiveServer
+@inject ICourseService CourseService
+@inject NavigationManager Nav
+
+<h3 style="text-align: center">Create Course</h3>
+
+<EditForm Model="course"
+          FormName="create-course"
+          OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <label>Title</label>
+        <InputText class="form-control" @bind-Value="course.Title" />
+    </div>
+    <div class="mb-3">
+        <label>Description</label>
+        <InputText class="form-control" @bind-Value="course.Description" />
+    </div>
+    <div class="mb-3">
+        <label>Level</label>
+        <InputText class="form-control" @bind-Value="course.Level" />
+    </div>
+    <div class="mb-3">
+        <label>Duration</label>
+        <InputNumber class="form-control" @bind-Value="course.DurationHours" />
+    </div>
+    <button class="btn btn-success" @onclick="Save">Save</button>
+</EditForm>
+
+@code {
+    CreateCourseDto course = new();
+
+    void Save()
+    {
+        CourseService.CreateCourse(new CreateCourseDto
+        {
+            Title = course.Title,
+            Description = course.Description,
+            Level = course.Level,
+            DurationHours = course.DurationHours
+
+        });
+        
+        Nav.NavigateTo("/course");
+    }
+}

@@ -1,0 +1,70 @@
+﻿@page "/courseDetails/{Id:int}"
+@using BlazorCourseWApp.Services
+@attribute [StreamRendering]
+@inject ICourseService courseService
+@inject NavigationManager Nav
+@rendermode InteractiveServer
+
+
+<PageTitle>Our Courses</PageTitle>
+
+<h1>Course Info</h1>
+@if (course == null)
+{
+    <p>
+        <em>Loading...</em>
+    </p>
+}
+else
+{
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    @course.Title
+                </h5>
+
+                <p class="card-text">
+                    <strong>Level:</strong> @course.Level <br />
+                    <strong>Description:</strong> @course.Description <br />
+                    <strong>Duration:</strong> @course.DurationHours hours
+                </p>
+            </div>
+
+            <div class="card-footer d-flex justify-content-between">
+                <button class="btn btn-sm btn-outline-primary"
+                        @onclick="() => UpdateCourse(course.Id)">
+                    Update
+                </button>
+
+                <button class="btn btn-sm btn-outline-danger"
+                        @onclick="() => DeleteCourse(course.Id)">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+    
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Entities.Course? course;
+
+    protected override async Task OnInitializedAsync()
+    {
+        course = await courseService.GetCourse(Id);
+    }
+
+    void UpdateCourse(int id)
+    {
+        Nav.NavigateTo($"/course/update/{id}");
+    }
+    private async Task DeleteCourse(int id)
+    {
+        await courseService.DeleteCourse(id);
+        Nav.NavigateTo("/course");
+    }
+}

@@ -1,0 +1,71 @@
+﻿@page "/course/update/{Id:int}"
+@using BlazorCourseWApp.Services
+@rendermode InteractiveServer
+
+@inject ICourseService CourseService
+@inject NavigationManager Nav
+
+<h3 class="text-center">Update Course Info</h3>
+
+@if (course != null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <EditForm Model="course" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            <InputText class="form-control"
+                       @bind-Value="course.Title" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Level</label>
+            <InputText class="form-control"
+                       @bind-Value="course.Level" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Duration (hours)</label>
+            <InputNumber class="form-control"
+                         @bind-Value="course.DurationHours" />
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Save
+        </button>
+
+        <button type="button"
+                class="btn btn-secondary ms-2"
+                @onclick="Cancel">
+            Cancel
+        </button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Entities.Course? course;
+
+    protected override async Task OnInitializedAsync()
+    {
+        course = await CourseService.GetCourse(Id);
+    }
+
+    private async Task Save()
+    {
+        await CourseService.UpdateCourse(Id, course);
+        Nav.NavigateTo("/course");
+    }
+
+    private void Cancel()
+    {
+        Nav.NavigateTo("/course");
+    }
+}

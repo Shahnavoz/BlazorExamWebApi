@@ -1,0 +1,88 @@
+﻿@page "/course"
+@using BlazorCourseWApp.Services
+@attribute [StreamRendering]
+@inject ICourseService courseService
+@inject NavigationManager Nav
+@rendermode InteractiveServer
+
+<PageTitle>Our Courses</PageTitle>
+
+<h1>Courses</h1>
+
+<button  type="button"
+        class="btn btn-primary, d-flex justify-content-between align-items-center mb-3" @onclick="CreateCourse">
+    Add Course
+</button>
+
+@if (courses == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var course in courses)
+        {
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div >
+                            <h5 class="card-title">
+                                @course.Title
+                            </h5>
+                            <button class="btn btn-sm btn-outline-secondary"
+                                    @onclick="()=>goToDetailPage(course)">
+                                Details
+                            </button>
+                        </div>
+                        
+
+                        <p class="card-text">
+                            <strong>Level:</strong> @course.Level <br/>
+                            <strong>Duration:</strong> @course.DurationHours hours
+                        </p>
+                    </div>
+
+
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    
+    private List<BlazorCourseWApp.Entities.Course> courses;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Simulate asynchronous loading to demonstrate streaming rendering
+        await Task.Delay(500);
+
+        courses = await courseService.GetCourses();
+    }
+
+    void CreateCourse()
+    {
+        Nav.NavigateTo("/course/create");
+    }
+
+    void UpdateCourse(int id)
+    {
+        Nav.NavigateTo($"/course/update/{id}");
+    }
+
+    private async Task DeleteCourse(int id)
+    {
+        await courseService.DeleteCourse(id);
+        courses = await courseService.GetCourses();
+    }
+
+    void goToDetailPage(Entities.Course course)
+    {
+        Nav.NavigateTo($"/courseDetails/{course.Id}");
+    }
+
+
+
+}

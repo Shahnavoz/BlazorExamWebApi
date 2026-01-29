@@ -1,0 +1,52 @@
+﻿@page "/student"
+@using BlazorCourseWApp.Services
+@attribute [StreamRendering]
+@inject IStudentService studentService
+
+<PageTitle>Students</PageTitle>
+
+
+@if (_students == null)
+{
+    <p>
+        <em>Loading...</em>
+    </p>
+}
+else
+{
+    <table class="table">
+        <thead>
+        <tr>
+            <th>FullName</th>
+            <th aria-label="">Email</th>
+            <th aria-label="">RegistredAt</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var student in _students)
+        {
+            <tr>
+                <td>@student.FullName</td>
+                <td>@student.Email</td>
+                <td>@student.RegistredAt</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+
+@code {
+    private List<BlazorCourseWApp.Entities.Student> _students;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Simulate asynchronous loading to demonstrate streaming rendering
+        await Task.Delay(500);
+
+        _students = await studentService.GetStudents();
+    }
+    }
+
+   
+
+}
